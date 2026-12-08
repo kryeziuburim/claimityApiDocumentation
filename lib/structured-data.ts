@@ -44,14 +44,23 @@ export function websiteJsonLd(locale: Locale, name: string): JsonLd {
   }
 }
 
-/** Help center home › page. */
-export function breadcrumbJsonLd(locale: Locale, homeName: string, page: { path: PagePath; name: string }): JsonLd {
+/** Help center home › page (› subpage …): pass the trail from the top-level page down to the current one. */
+export function breadcrumbJsonLd(
+  locale: Locale,
+  homeName: string,
+  ...pages: { path: PagePath; name: string }[]
+): JsonLd {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: homeName, item: absoluteUrl(`/${locale}/`) },
-      { "@type": "ListItem", position: 2, name: page.name, item: absoluteUrl(`/${locale}/${page.path}`) },
+      ...pages.map((page, index) => ({
+        "@type": "ListItem",
+        position: index + 2,
+        name: page.name,
+        item: absoluteUrl(`/${locale}/${page.path}`),
+      })),
     ],
   }
 }

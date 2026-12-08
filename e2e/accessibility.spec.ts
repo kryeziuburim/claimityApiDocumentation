@@ -9,6 +9,8 @@ for (const path of [
   "/de/",
   "/de/api/",
   "/de/manual/",
+  "/de/manual/expert/export/",
+  "/de/manual/insurer/import/",
   "/de/support/",
   "/de/legal-notice/",
   "/en/api/",

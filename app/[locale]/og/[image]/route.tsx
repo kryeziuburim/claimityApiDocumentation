@@ -9,6 +9,8 @@ import { PAGE_PATHS, type PagePath } from "@/lib/site"
 
 import { apiPageMessages } from "../../api/messages"
 import { legalNoticeMessages } from "../../legal-notice/messages"
+import { expertExportMessages } from "../../manual/expert/export/messages"
+import { insurerImportMessages } from "../../manual/insurer/import/messages"
 import { manualMessages } from "../../manual/messages"
 import { homeMessages } from "../../messages"
 import { supportMessages } from "../../support/messages"
@@ -35,6 +37,16 @@ function texts(locale: Locale, page: PagePath): { title: string; subtitle: strin
       return { title: apiPageMessages[locale].meta.title, subtitle: apiPageMessages[locale].meta.socialDescription }
     case "manual/":
       return { title: manualMessages[locale].meta.title, subtitle: manualMessages[locale].meta.description }
+    case "manual/expert/export/":
+      return {
+        title: expertExportMessages[locale].meta.title,
+        subtitle: expertExportMessages[locale].meta.socialDescription,
+      }
+    case "manual/insurer/import/":
+      return {
+        title: insurerImportMessages[locale].meta.title,
+        subtitle: insurerImportMessages[locale].meta.socialDescription,
+      }
     case "support/":
       return { title: supportMessages[locale].meta.title, subtitle: supportMessages[locale].meta.description }
     case "legal-notice/":

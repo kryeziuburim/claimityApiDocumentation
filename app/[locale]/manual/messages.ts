@@ -26,6 +26,19 @@ const de = {
   helpTitle: "Sie benötigen weitere Informationen oder zusätzliche Hilfe?",
   helpText: "Kontaktieren Sie uns oder vereinbaren Sie einen Termin – wir unterstützen Sie gerne.",
   contactForm: "Kontaktformular",
+  guidesTitle: "Online-Anleitungen",
+  guidesText: "Einzelne Themen Schritt für Schritt erklärt, mit Bildern aus der Plattform.",
+  guidesOpen: "Anleitung öffnen",
+  expertExport: {
+    title: "Experten-Export einrichten und nutzen",
+    description:
+      "Falldaten als Datei oder per API an Ihr eigenes Expertensystem übergeben und Gutachten von dort zurückholen.",
+  },
+  insurerImport: {
+    title: "API-Import einrichten und nutzen",
+    description:
+      "Das eigene Schadensystem anbinden und Fälle per Suche übernehmen, statt sie abzutippen – für Versicherer.",
+  },
 }
 
 export const manualMessages: Record<Locale, typeof de> = {
@@ -56,6 +69,18 @@ export const manualMessages: Record<Locale, typeof de> = {
     helpTitle: "Need more information or additional help?",
     helpText: "Contact us or schedule an appointment – we are happy to support you.",
     contactForm: "Contact Form",
+    guidesTitle: "Online guides",
+    guidesText: "Individual topics explained step by step, with screenshots from the platform.",
+    guidesOpen: "Open guide",
+    expertExport: {
+      title: "Setting up and using the expert export",
+      description: "Hand case data to your own expert system as a file or via API and fetch reports back from there.",
+    },
+    insurerImport: {
+      title: "Setting up and using the API import",
+      description:
+        "Connect your own claims system and take over claims by search instead of typing them in – for insurers.",
+    },
   },
   fr: {
     meta: {
@@ -85,6 +110,19 @@ export const manualMessages: Record<Locale, typeof de> = {
     helpTitle: "Besoin de plus d'informations ou d'aide supplémentaire ?",
     helpText: "Contactez-nous ou prenez rendez-vous – nous sommes heureux de vous aider.",
     contactForm: "Formulaire de contact",
+    guidesTitle: "Guides en ligne",
+    guidesText: "Des thèmes précis expliqués pas à pas, avec des captures d'écran de la plateforme.",
+    guidesOpen: "Ouvrir le guide",
+    expertExport: {
+      title: "Configurer et utiliser l'export pour experts",
+      description:
+        "Transmettre les données d'un dossier à votre système d'expertise, par fichier ou par API, et y récupérer les expertises.",
+    },
+    insurerImport: {
+      title: "Configurer et utiliser l'import API",
+      description:
+        "Relier votre propre système de sinistres et reprendre des sinistres par recherche au lieu de les saisir – pour les assureurs.",
+    },
   },
   it: {
     meta: {
@@ -112,5 +150,18 @@ export const manualMessages: Record<Locale, typeof de> = {
     helpTitle: "Le servono ulteriori informazioni o altro aiuto?",
     helpText: "Ci contatti o prenoti un appuntamento – saremo lieti di aiutarLa.",
     contactForm: "Modulo di contatto",
+    guidesTitle: "Guide online",
+    guidesText: "Singoli argomenti spiegati passo passo, con immagini della piattaforma.",
+    guidesOpen: "Apri la guida",
+    expertExport: {
+      title: "Configurare e utilizzare l'esportazione per periti",
+      description:
+        "Trasferire i dati di un sinistro al proprio sistema peritale, come file o tramite API, e recuperare da lì le perizie.",
+    },
+    insurerImport: {
+      title: "Configurare e utilizzare l'import API",
+      description:
+        "Collegare il proprio sistema sinistri e riprendere i sinistri tramite ricerca invece di digitarli – per gli assicuratori.",
+    },
   },
 }

@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures"
 
-const PAGES = ["", "api/", "manual/", "support/", "legal-notice/"]
+const PAGES = ["", "api/", "manual/", "manual/expert/export/", "manual/insurer/import/", "support/", "legal-notice/"]
 const LOCALES = ["de", "en", "fr", "it"] as const
 const HTML_LANG = { de: "de-CH", en: "en", fr: "fr-CH", it: "it-CH" }
 
