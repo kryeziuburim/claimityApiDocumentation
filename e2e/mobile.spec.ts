@@ -2,7 +2,19 @@ import { expect, navState, test, topOf, waitForClaimSchemas } from "./fixtures"
 
 // Runs in the "mobile" project (phone viewport, touch); see playwright.config.ts.
 
-const PAGES = ["/de/", "/de/api/", "/de/manual/", "/de/support/", "/de/legal-notice/", "/fr/api/", "/en/support/"]
+const PAGES = [
+  "/de/",
+  "/de/api/",
+  "/de/manual/",
+  "/de/manual/expert/export/",
+  "/it/manual/expert/export/",
+  "/de/manual/insurer/import/",
+  "/fr/manual/insurer/import/",
+  "/de/support/",
+  "/de/legal-notice/",
+  "/fr/api/",
+  "/en/support/",
+]
 
 test.describe("mobile layout", () => {
   for (const path of PAGES) {

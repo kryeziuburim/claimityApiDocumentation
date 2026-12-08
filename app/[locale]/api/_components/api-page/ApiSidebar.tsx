@@ -19,9 +19,19 @@ type ApiSidebarProps = {
   mobileOpen: boolean
   /** Moves the fixed sidebar up so it doesn't cover the footer. */
   footerLiftPx: number
+  /** Accessible name of the navigation; the API page's default otherwise. */
+  ariaLabel?: string
 }
 
-export function ApiSidebar({ items, childToParent, activeId, onNavigate, mobileOpen, footerLiftPx }: ApiSidebarProps) {
+export function ApiSidebar({
+  items,
+  childToParent,
+  activeId,
+  onNavigate,
+  mobileOpen,
+  footerLiftPx,
+  ariaLabel = "API Navigation",
+}: ApiSidebarProps) {
   // UX: Es soll immer nur genau 1 "Accordion"-Parent gleichzeitig offen sein.
   const [expandedItem, setExpandedItem] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
@@ -75,7 +85,7 @@ export function ApiSidebar({ items, childToParent, activeId, onNavigate, mobileO
       style={footerLiftPx > 0 ? { bottom: footerLiftPx } : undefined}
     >
       <div ref={scrollRef} className="api-sidebar-scroll min-h-0 flex-1 overflow-y-auto py-5">
-        <nav className="space-y-0.5 px-3" role="navigation" aria-label="API Navigation">
+        <nav className="space-y-0.5 px-3" role="navigation" aria-label={ariaLabel}>
           {items.map((item) => {
             const isItemActive = activeId === item.id || !!item.children?.some((c) => c.id === activeId)
             // A chapter without children is highlighted like an entry; one with children only gets bold,

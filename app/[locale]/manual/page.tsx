@@ -4,7 +4,19 @@ import { Footer } from "@/components/footer"
 import { footerMessages } from "@/components/footer.messages"
 import { Header } from "@/components/header"
 import { Button } from "@/components/ui/button"
-import { ArrowRight, Code, FileDown, FormInput, HelpCircle, LifeBuoy, Mail, ShieldCheck, Users } from "lucide-react"
+import {
+  ArrowRight,
+  BookOpen,
+  Code,
+  FileDown,
+  FormInput,
+  HelpCircle,
+  LifeBuoy,
+  Mail,
+  Plug,
+  ShieldCheck,
+  Users,
+} from "lucide-react"
 import { type Locale } from "@/lib/i18n"
 import { pageMetadata } from "@/lib/metadata"
 
@@ -27,6 +39,10 @@ export default async function ManualPage({ params }: Props) {
   const guides = [
     { key: "experts", icon: Users, ...t.experts },
     { key: "insurers", icon: ShieldCheck, ...t.insurers },
+  ]
+  const onlineGuides = [
+    { key: "expert-export", path: "manual/expert/export/", icon: BookOpen, ...t.expertExport },
+    { key: "insurer-import", path: "manual/insurer/import/", icon: Plug, ...t.insurerImport },
   ]
   const support = supportMessages[locale]
   const furtherLinks = [
@@ -89,6 +105,35 @@ export default async function ManualPage({ params }: Props) {
                     </span>
                   </a>
                 ))}
+              </div>
+              {/* Online guides: single topics as pages with screenshots */}
+              <div className="pt-4">
+                <h2 className="mb-4 text-xl font-bold tracking-tight text-balance sm:text-2xl">{t.guidesTitle}</h2>
+                <p className="mb-4 text-sm leading-relaxed text-muted-foreground text-pretty">{t.guidesText}</p>
+                <div className="grid gap-4">
+                  {onlineGuides.map((guide) => (
+                    <Link
+                      key={guide.key}
+                      href={`/${locale}/${guide.path}`}
+                      className="group flex items-start gap-4 rounded-xl border border-border bg-card p-5 transition-[border-color,box-shadow] hover:border-brand/60 hover:shadow-lg hover:shadow-teal-900/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 sm:p-6"
+                    >
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-teal-700 shadow-sm shadow-teal-700/20">
+                        <guide.icon className="h-6 w-6 text-white" aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-lg font-semibold text-foreground">{guide.title}</h3>
+                        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{guide.description}</p>
+                        <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary">
+                          {t.guidesOpen}
+                          <ArrowRight
+                            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                            aria-hidden="true"
+                          />
+                        </span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
               </div>
               <div className="pt-4">
                 <h3 className="mb-3 text-base font-semibold sm:text-lg">{t.helpTitle}</h3>

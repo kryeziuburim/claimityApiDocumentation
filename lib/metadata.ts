@@ -14,9 +14,12 @@ type PageMetadataInput = {
   socialDescription?: string
 }
 
-/** Social preview image for a page (generated at build time by app/[locale]/og/[page]/route.tsx). */
+/**
+ * Social preview image for a page (generated at build time by app/[locale]/og/[image]/route.tsx).
+ * Nested pages get a flat file name ("manual/expert/export/" -> "manual-expert-export.png"): the route has one segment.
+ */
 export function ogImagePath(locale: Locale, path: PagePath): string {
-  return `/${locale}/og/${path === "" ? "home" : path.replace(/\/$/, "")}.png`
+  return `/${locale}/og/${path === "" ? "home" : path.replace(/\/$/, "").replaceAll("/", "-")}.png`
 }
 
 export function pageMetadata({ locale, path, title, description, socialDescription }: PageMetadataInput): Metadata {

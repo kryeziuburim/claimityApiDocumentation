@@ -16,7 +16,7 @@ test("API content is part of the exported HTML", async ({ request }) => {
 
 test("sitemap lists every page in every language and robots.txt points to it", async ({ request }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text()
-  expect(sitemap.match(/<url>/g)).toHaveLength(20)
+  expect(sitemap.match(/<url>/g)).toHaveLength(28)
   expect(sitemap).toContain("<loc>https://docs.claimity.ch/it/api/</loc>")
   expect(sitemap).toContain('hreflang="x-default"')
 

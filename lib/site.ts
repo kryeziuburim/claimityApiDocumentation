@@ -6,7 +6,15 @@ export const SITE_URL = "https://docs.claimity.ch"
 export const SITE_NAME = "Claimity"
 
 /** Pages that exist in every locale, as paths relative to the locale root (trailing slash, "" = home). */
-export const PAGE_PATHS = ["", "api/", "manual/", "support/", "legal-notice/"] as const
+export const PAGE_PATHS = [
+  "",
+  "api/",
+  "manual/",
+  "manual/expert/export/",
+  "manual/insurer/import/",
+  "support/",
+  "legal-notice/",
+] as const
 export type PagePath = (typeof PAGE_PATHS)[number]
 
 /** Value for og:locale. */
