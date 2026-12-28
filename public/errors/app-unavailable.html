@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/errors/assets/favicon.ico">
+  <title>Claimity | We will be right back</title>
+  <meta http-equiv="Cache-Control" content="no-store">
+  <meta name="robots" content="noindex">
+  <base target="_top">
+  <style>
+    @font-face{
+      font-family:"Geist";
+      src:url("/errors/assets/fonts/Geist-Variable.woff2") format("woff2");
+      font-weight:100 900;
+      font-style:normal;
+      font-display:swap;
+    }
+    :root{
+      --primary:#35bdc8;
+      --primary-dark:#179aa5;
+      --text:#111d33;
+      --muted:#566781;
+      --border:#dce7ef;
+      --retry-seconds:20s;
+    }
+    *,*::before,*::after{ box-sizing:border-box; }
+    html,body{ min-height:100%; height:100%; margin:0; }
+    body{
+      font-family: "Geist", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:radial-gradient(circle at 22% 34%, rgba(53,189,200,.08), transparent 18rem), #ffffff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+    }
+
+    /* Page layout */
+    .page{
+      position:relative;
+      isolation:isolate;
+      display:flex;
+      flex-direction:column;
+      height:100dvh;
+      min-height:640px;
+      overflow-x:clip; /* the decorative circles must never widen the page */
+    }
+
+    /* Decorative background shapes */
+    .decor{ position:absolute; z-index:-1; pointer-events:none; }
+    .decor--c1{ top:clamp(-330px,-16vw,-180px); right:clamp(-160px,-6vw,-70px); width:clamp(720px,58vw,1180px); height:clamp(720px,58vw,1180px); border-radius:50%; background:linear-gradient(145deg, rgba(53,189,200,.10), rgba(53,189,200,.03)); }
+    .decor--c2{ bottom:clamp(-360px,-17vw,-210px); right:clamp(-150px,-5vw,-60px); width:clamp(520px,40vw,820px); height:clamp(520px,40vw,820px); border-radius:50%; background:linear-gradient(145deg, rgba(53,189,200,.25), rgba(53,189,200,.09)); }
+    .decor--dots{
+      top:36%; right:3.2rem; width:210px; height:178px;
+      background-image:radial-gradient(rgba(53,189,200,.48) 2.15px, transparent 2.8px);
+      background-size:22px 22px;
+      -webkit-mask-image:radial-gradient(ellipse at center, #000 38%, rgba(0,0,0,.72) 66%, transparent 100%);
+      mask-image:radial-gradient(ellipse at center, #000 38%, rgba(0,0,0,.72) 66%, transparent 100%);
+    }
+
+    /* Top bar with logo + language toggle */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      position:absolute;
+      top:0;
+      left:0;
+      right:0;
+      z-index:1;
+      padding:1.65rem 3.45rem 0;
+    }
+    .logo{ display:block; height:44px; width:auto; }
+
+    /* Two-column content */
+    .content{
+      flex:1 1 auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:0;
+      padding:1.65rem 3.45rem;
+    }
+    .grid{
+      width:100%;
+      max-width:1340px;
+      display:grid;
+      grid-template-columns:minmax(370px, .9fr) minmax(470px, 1.1fr);
+      gap:clamp(9rem,12vw,14rem);
+      align-items:center;
+    }
+
+    /* Left text column */
+    .col-text{
+      text-align:left;
+      max-width:38.5rem;
+      animation:rise .6s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes rise{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:translateY(0); } }
+
+    /* Signal badge with auto-retry ring, above the heading */
+    .intro-badge{
+      position:relative;
+      display:inline-block;
+      width:78px; height:78px;
+      margin-bottom:1.65rem;
+      filter:drop-shadow(0 12px 22px rgba(63,193,201,.20));
+    }
+    .intro-badge::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:50%;
+      background:#f3fbfb;
+      border:1px solid #cfe9eb;
+    }
+    .intro-badge .ring{ display:none; }
+    .ring__track,.ring__bar{ stroke-width:2.6; }
+    .ring__track{ stroke:#cfe9eb; }
+    .ring__bar{
+      stroke:var(--primary);
+      stroke-linecap:round;
+      stroke-dasharray:295;
+      stroke-dashoffset:295;
+      animation:fill var(--retry-seconds) linear forwards;
+    }
+    @keyframes fill{ to{ stroke-dashoffset:0; } }
+    .intro-badge__icon{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:center;
+      color:var(--primary);
+    }
+    .intro-badge__icon svg{ width:32px; height:32px; }
+    .signal .a1{ animation:signal 1.8s ease-in-out infinite; }
+    .signal .a2{ animation:signal 1.8s ease-in-out .2s infinite; }
+    .signal .a3{ animation:signal 1.8s ease-in-out .4s infinite; }
+    @keyframes signal{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
+
+    .title{ margin:0 0 1.2rem; font-size:clamp(2.55rem,4.25vw,3.45rem); font-weight:700; letter-spacing:-.035em; line-height:1.05; }
+    .subtitle{ margin:0 0 .85rem; color:var(--muted); font-size:1.035rem; line-height:1.62; }
+    .actions{ display:flex; gap:1.05rem; max-width:30rem; margin-top:1.6rem; }
+    .btn{
+      appearance:none;
+      flex:1 1 0;
+      display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+      padding:1.04rem 1.45rem;
+      border:1px solid transparent;
+      border-radius:.52rem;
+      background:var(--primary);
+      color:#fff;
+      font-weight:600;
+      font-size:.98rem;
+      text-decoration:none;
+      white-space:nowrap;
+      cursor:pointer;
+      transition:transform .2s, box-shadow .2s, filter .2s, border-color .2s, color .2s;
+    }
+    .btn:hover{ transform:translateY(-1px); box-shadow:0 12px 24px -12px rgba(63,193,201,.7); filter:brightness(1.02); }
+    .btn svg{ width:18px; height:18px; }
+    .btn--ghost{ background:#fff; color:var(--text); border-color:var(--border); }
+    .btn--ghost:hover{ box-shadow:none; filter:none; border-color:var(--primary); color:var(--primary-dark); }
+    .link{ color:var(--muted); text-decoration:none; font-weight:600; font-size:.9375rem; transition:color .2s; }
+    .link:hover{ color:var(--primary-dark); }
+    .link.inline{ color:var(--primary-dark); }
+    .link.inline:hover{ text-decoration:underline; }
+    .retry{ margin:1.65rem 0 0; color:var(--muted); font-size:.9rem; }
+    .retry b{ color:var(--text); font-weight:600; font-variant-numeric:tabular-nums; }
+    .note{
+      margin-top:2.1rem; padding-top:1.3rem;
+      border-top:1px solid var(--border);
+      display:flex; align-items:center; gap:.45rem;
+      color:var(--muted); font-size:.8125rem;
+    }
+    .note svg{ width:13px; height:13px; flex:0 0 auto; }
+    .note .flag{ width:14px; height:14px; flex:0 0 auto; border-radius:3px; }
+
+    /* Right visual column: the status card */
+    .col-visual{ display:flex; align-items:center; justify-content:center; }
+    .card{
+      position:relative;
+      width:100%;
+      max-width:520px;
+      max-height:calc(100dvh - 9rem);
+      text-align:center;
+      background:linear-gradient(180deg, #ffffff, #fbfeff);
+      border:none;
+      border-radius:1.05rem;
+      box-shadow:0 28px 72px -30px rgba(17,29,51,.34), 0 12px 28px -24px rgba(53,189,200,.42);
+      padding:2.65rem 3.6rem 0;
+      overflow:hidden;
+      animation:rise .6s cubic-bezier(.16,1,.3,1) .05s both;
+    }
+    .card__badge{
+      display:inline-flex; align-items:center; justify-content:center;
+      width:72px; height:72px;
+      border-radius:50%;
+      color:var(--primary);
+      background:#f3fbfb;
+      border:1.5px solid #cdebee;
+      margin-bottom:1.15rem;
+    }
+    .card__badge svg{ width:34px; height:34px; }
+    .bignum{
+      margin:0;
+      font-size:clamp(5.7rem,9.2vw,7.25rem);
+      font-weight:700;
+      line-height:1;
+      letter-spacing:-.04em;
+      user-select:none;
+      color:transparent;
+      background:linear-gradient(180deg, #2eb9c4 0%, var(--primary) 62%, #84d9df 100%);
+      -webkit-background-clip:text;
+      background-clip:text;
+    }
+    .bignum--word{ font-size:clamp(2.6rem,4.4vw,3.5rem); letter-spacing:-.035em; padding:.35em 0 .3em; }
+    .card__divider{ border:none; height:1px; width:100%; margin:1.25rem 0 .25rem; background:var(--border); }
+    .card__title{ margin:.75rem 0 0; font-size:1.22rem; font-weight:700; letter-spacing:-.01em; }
+    .card__sub{ margin:.5rem auto 0; max-width:18rem; color:var(--muted); font-size:.95rem; line-height:1.5; }
+    .card__scene{ display:block; width:calc(100% + 7.2rem); max-height:27vh; margin:1.25rem -3.6rem -1px; }
+
+    /* Language menu (same look and behaviour as the Keycloak login pages) */
+    .lang{ position:relative; }
+    .lang summary{
+      list-style:none; cursor:pointer;
+      display:inline-flex; align-items:center; gap:.45rem;
+      padding:.45rem .85rem;
+      border:1px solid var(--border);
+      border-radius:999px;
+      background:rgba(255,255,255,.85);
+      -webkit-backdrop-filter:saturate(160%) blur(6px);
+      backdrop-filter:saturate(160%) blur(6px);
+      color:var(--text);
+      font-size:.85rem; font-weight:600;
+      box-shadow:0 2px 8px rgba(2,6,23,.05);
+      transition:border-color .2s, box-shadow .2s;
+    }
+    .lang summary::-webkit-details-marker{ display:none; }
+    .lang summary:hover{ border-color:var(--primary); }
+    .lang[open] summary{ border-color:var(--primary); box-shadow:0 0 0 3px rgba(53,189,200,.18); }
+    .lang__globe{ width:15px; height:15px; color:var(--muted); }
+    .lang__caret{ width:14px; height:14px; color:var(--muted); transition:transform .2s; }
+    .lang[open] .lang__caret{ transform:rotate(180deg); }
+    .lang ul{
+      position:absolute; right:0; z-index:5;
+      margin:.45rem 0 0; padding:.35rem;
+      min-width:100%;
+      list-style:none;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:.75rem;
+      box-shadow:0 16px 34px -16px rgba(2,6,23,.28);
+    }
+    .lang li button{
+      appearance:none; border:0; background:transparent; cursor:pointer;
+      display:block; width:100%;
+      padding:.42rem .7rem;
+      border-radius:.5rem;
+      color:var(--text);
+      font:inherit; font-size:.85rem; text-align:left;
+      white-space:nowrap;
+    }
+    .lang li button:hover{ background:#f1f5f9; }
+    .lang li button[aria-selected="true"]{ color:var(--primary-dark); font-weight:700; }
+
+    /* Responsive */
+    @media (max-width:980px){
+      body{ overflow:auto; }
+      .page{ height:auto; min-height:100dvh; }
+      .decor--dots{ display:none; }
+      .topbar{ position:static; padding:1.25rem 1.25rem; }
+      .content{ padding:1rem 1.5rem 3.5rem; }
+      .grid{ grid-template-columns:1fr; gap:2.25rem; justify-items:center; }
+      .col-text{ text-align:center; max-width:32rem; }
+      .col-visual{ display:none; }
+      .card{ max-width:470px; padding:2.6rem 2.2rem 0; }
+      .card__scene{ width:calc(100% + 4.4rem); margin:1.5rem -2.2rem 0; }
+      .actions{ flex-direction:column; max-width:none; }
+      .note{ justify-content:center; }
+    }
+
+    @media (max-width:560px){
+      .decor{ display:none; }
+      .logo{ height:34px; }
+      .intro-badge{ width:68px; height:68px; margin-bottom:1.35rem; }
+      .intro-badge .ring{ width:68px; height:68px; }
+      .intro-badge__icon svg{ width:28px; height:28px; }
+      .title{ margin-bottom:1rem; font-size:2.05rem; line-height:1.08; }
+      .subtitle{ font-size:.95rem; line-height:1.55; }
+      .actions{ margin-top:1.35rem; }
+      .btn{ padding:.9rem 1.15rem; font-size:.92rem; }
+      .retry{ margin-top:1.35rem; font-size:.84rem; }
+      .note{ margin-top:1.6rem; padding-top:1.1rem; font-size:.78rem; }
+      .card{ border-radius:.9rem; }
+      .bignum{ font-size:5.1rem; }
+    }
+
+    /* Compact phone layout, sized like the Keycloak login pages on phones */
+    @media (max-width:480px){
+      .topbar{ padding:1.125rem 1rem; }
+      .logo{ height:30px; }
+      .lang summary{ gap:.375rem; padding:.375rem .7rem; font-size:.75rem; }
+      .lang__globe{ width:13px; height:13px; }
+      .lang__caret{ width:12px; height:12px; }
+      .lang li button{ font-size:.75rem; }
+      .content{ padding:.5rem 1rem 2.5rem; }
+      .intro-badge{ width:52px; height:52px; margin-bottom:1rem; }
+      .intro-badge__icon svg{ width:22px; height:22px; }
+      .title{ margin-bottom:.75rem; font-size:1.5rem; line-height:1.12; letter-spacing:-.03em; }
+      .subtitle{ margin-bottom:.6rem; font-size:.8125rem; line-height:1.55; }
+      .actions{ gap:.625rem; margin-top:1.25rem; }
+      .btn{ padding:.625rem .875rem; border-radius:.5rem; font-size:.8125rem; }
+      .btn svg{ width:16px; height:16px; }
+      .retry{ margin-top:1.1rem; font-size:.75rem; }
+      .note{ margin-top:1.25rem; padding-top:1rem; font-size:.6875rem; }
+      .note svg{ width:12px; height:12px; }
+      .note .flag{ width:12px; height:12px; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      .col-text,.card{ animation:none; }
+      .signal .a1,.signal .a2,.signal .a3{ animation:none; opacity:1; }
+      .ring__bar{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <span class="decor decor--c1" aria-hidden="true"></span>
+    <span class="decor decor--c2" aria-hidden="true"></span>
+    <span class="decor decor--dots" aria-hidden="true"></span>
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <img class="logo" src="/errors/assets/logo.png" alt="Claimity">
+      <details class="lang">
+        <summary aria-label="Language">
+          <svg class="lang__globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18"/></svg>
+          <span id="lang-current">Deutsch</span>
+          <svg class="lang__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <ul role="listbox" aria-label="Language">
+          <li><button type="button" role="option" data-lang="de" aria-selected="true">Deutsch</button></li>
+          <li><button type="button" role="option" data-lang="en" aria-selected="false">Englisch (English)</button></li>
+          <li><button type="button" role="option" data-lang="fr" aria-selected="false">Französisch (Français)</button></li>
+          <li><button type="button" role="option" data-lang="it" aria-selected="false">Italienisch (Italiano)</button></li>
+        </ul>
+      </details>
+    </header>
+
+    <!-- Content -->
+    <main class="content">
+      <div class="grid">
+        <!-- Left: animation + text -->
+        <div class="col-text" role="group" aria-labelledby="title">
+          <div class="intro-badge" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 104 104" fill="none">
+              <circle cx="52" cy="52" r="47" fill="#f3fbfb"/>
+              <circle class="ring__track" cx="52" cy="52" r="47" stroke-width="3"/>
+              <circle class="ring__bar" cx="52" cy="52" r="47" stroke-width="3"/>
+            </svg>
+            <span class="intro-badge__icon">
+              <svg class="signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path class="a2" d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path class="a3" d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path class="a1" d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <line class="dot" x1="12" y1="20" x2="12.01" y2="20"/>
+              </svg>
+            </span>
+          </div>
+          <h1 id="title" class="title" data-i18n="title">We will be right back</h1>
+          <p class="subtitle" data-i18n="subtitle">Our service is briefly unreachable. We’re already working to restore it — please try again in a few moments.</p>
+          <p class="subtitle" data-i18n="contact">If the problem persists, contact us at <a class="link inline" href="mailto:info@claimity.ch">info@claimity.ch</a>.</p>
+          <div class="actions">
+            <a class="btn" id="reload" href="https://app.claimity.ch/">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span data-i18n="reload">Reload page</span>
+            </a>
+            <a class="btn btn--ghost" id="help" href="https://docs.claimity.ch/en/" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13a9 9 0 0 1 18 0"/><path d="M21 13v4a2 2 0 0 1-2 2h-1"/><path d="M3 13v4a2 2 0 0 0 2 2h1"/><rect x="5" y="12" width="4" height="7" rx="2"/><rect x="15" y="12" width="4" height="7" rx="2"/><path d="M13 21h-2"/></svg>
+              <span data-i18n="help">Help Center</span>
+            </a>
+          </div>
+          <p class="retry"><span data-i18n="retry">Retrying automatically in</span> <b id="count">20</b> s</p>
+          <div class="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="note">Encrypted · Swiss data hosting</span>
+            <svg class="flag" viewBox="0 0 16 16" aria-hidden="true">
+              <rect width="16" height="16" rx="2.5" fill="#d52b1e"/>
+              <rect x="6.4" y="3.4" width="3.2" height="9.2" rx=".4" fill="#fff"/>
+              <rect x="3.4" y="6.4" width="9.2" height="3.2" rx=".4" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right: status card -->
+        <div class="col-visual">
+          <div class="card">
+            <span class="card__badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5.5" x2="12" y2="14"/>
+                <line x1="12" y1="18.5" x2="12.01" y2="18.5"/>
+              </svg>
+            </span>
+            <p class="bignum" id="code">502</p>
+            <hr class="card__divider">
+            <h2 class="card__title" id="cardTitle">Bad Gateway</h2>
+            <p class="card__sub" data-i18n="cardSub">We are already working on a fix.</p>
+            <svg class="card__scene" viewBox="0 0 420 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <!-- clouds -->
+              <g fill="#e6f5f7">
+                <ellipse cx="96" cy="60" rx="42" ry="14"/>
+                <ellipse cx="124" cy="51" rx="26" ry="12"/>
+                <ellipse cx="300" cy="50" rx="40" ry="13"/>
+                <ellipse cx="330" cy="42" rx="24" ry="11"/>
+              </g>
+              <!-- layered hills -->
+              <path d="M0 152 Q 110 116 220 140 Q 330 164 420 138 V240 H0 Z" fill="#dcf1f3"/>
+              <path d="M0 182 Q 100 154 210 172 Q 315 188 420 162 V240 H0 Z" fill="#cbeaed"/>
+              <path d="M0 210 Q 120 188 250 202 Q 345 214 420 200 V240 H0 Z" fill="#bbe4e8"/>
+              <!-- trees flanking the building -->
+              <g stroke-linecap="round">
+                <g>
+                  <path d="M125 171 v45" stroke="#66c5cc" stroke-width="4"/>
+                  <path d="M125 192 l-10 -10" stroke="#66c5cc" stroke-width="2" opacity=".75"/>
+                  <path d="M125 186 l9 -9" stroke="#66c5cc" stroke-width="2" opacity=".75"/>
+                  <circle cx="125" cy="159" r="15" fill="#bce7ea"/>
+                  <circle cx="112" cy="168" r="13" fill="#a8dfe4"/>
+                  <circle cx="139" cy="169" r="13" fill="#a8dfe4"/>
+                  <circle cx="125" cy="176" r="15" fill="#8fd7dc" opacity=".9"/>
+                  <ellipse cx="125" cy="216" rx="14" ry="3" fill="#a9dfe3" opacity=".55"/>
+                </g>
+                <g>
+                  <path d="M325 178 v38" stroke="#66c5cc" stroke-width="4"/>
+                  <path d="M325 198 l-8 -8" stroke="#66c5cc" stroke-width="2" opacity=".75"/>
+                  <path d="M325 193 l8 -8" stroke="#66c5cc" stroke-width="2" opacity=".75"/>
+                  <circle cx="325" cy="166" r="13" fill="#bce7ea"/>
+                  <circle cx="314" cy="174" r="11" fill="#a8dfe4"/>
+                  <circle cx="337" cy="174" r="11" fill="#a8dfe4"/>
+                  <circle cx="325" cy="180" r="13" fill="#8fd7dc" opacity=".9"/>
+                  <ellipse cx="325" cy="216" rx="12" ry="3" fill="#a9dfe3" opacity=".55"/>
+                </g>
+              </g>
+              <!-- building (centered) -->
+              <g>
+                <rect x="188" y="111" width="96" height="8" rx="2" fill="#d4eef1"/>
+                <rect x="196" y="119" width="80" height="97" rx="3" fill="#f4fbfc" stroke="#cfe9eb" stroke-width="2"/>
+                <circle cx="236" cy="137" r="7" fill="#ffffff" stroke="#9fdfe3" stroke-width="1.8"/>
+                <line x1="236" y1="137" x2="236" y2="133" stroke="#5cccd1" stroke-width="1.3" stroke-linecap="round"/>
+                <line x1="236" y1="137" x2="239" y2="138" stroke="#5cccd1" stroke-width="1.3" stroke-linecap="round"/>
+                <g fill="#c5e8ea">
+                  <rect x="208" y="156" width="12" height="12" rx="1.5"/>
+                  <rect x="230" y="156" width="12" height="12" rx="1.5"/>
+                  <rect x="252" y="156" width="12" height="12" rx="1.5"/>
+                  <rect x="208" y="178" width="12" height="12" rx="1.5"/>
+                  <rect x="252" y="178" width="12" height="12" rx="1.5"/>
+                </g>
+                <path d="M226 216 v-20 a10 10 0 0 1 20 0 v20 z" fill="#a9dfe3"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      var i18n = {
+        en: {
+          lang: "en",
+          docTitle: "Claimity | We will be right back",
+          title: "We will be right back",
+          subtitle: "Our service is briefly unreachable. We’re already working to restore it — please try again in a few moments.",
+          contact: 'If the problem persists, contact us at <a class="link inline" href="mailto:info@claimity.ch">info@claimity.ch</a>.',
+          reload: "Reload page",
+          help: "Help Center",
+          retry: "Retrying automatically in",
+          cardSub: "We are already working on a fix.",
+          note: "Encrypted · Swiss data hosting"
+        },
+        de: {
+          lang: "de",
+          docTitle: "Claimity | Wir sind gleich zurück",
+          title: "Wir sind gleich zurück",
+          subtitle: "Unser Dienst ist kurzzeitig nicht erreichbar. Wir arbeiten bereits an einer Lösung – bitte versuchen Sie es in Kürze erneut.",
+          contact: 'Falls das Problem weiterhin besteht, kontaktieren Sie uns unter <a class="link inline" href="mailto:info@claimity.ch">info@claimity.ch</a>.',
+          reload: "Seite neu laden",
+          help: "Hilfe-Center",
+          retry: "Automatischer Neuversuch in",
+          cardSub: "Wir arbeiten bereits an einer Lösung.",
+          note: "Verschlüsselt · Schweizer Datenhaltung"
+        },
+        fr: {
+          lang: "fr",
+          docTitle: "Claimity | Nous revenons tout de suite",
+          title: "Nous revenons tout de suite",
+          subtitle: "Notre service est momentanément indisponible. Nous travaillons déjà à son rétablissement – veuillez réessayer dans quelques instants.",
+          contact: 'Si le problème persiste, contactez-nous à <a class="link inline" href="mailto:info@claimity.ch">info@claimity.ch</a>.',
+          reload: "Recharger la page",
+          help: "Centre d’aide",
+          retry: "Nouvelle tentative automatique dans",
+          cardSub: "Nous travaillons déjà à une solution.",
+          note: "Chiffré · Hébergement des données en Suisse"
+        },
+        it: {
+          lang: "it",
+          docTitle: "Claimity | Torniamo subito",
+          title: "Torniamo subito",
+          subtitle: "Il nostro servizio è momentaneamente non raggiungibile. Stiamo già lavorando per ripristinarlo – riprovi tra qualche istante.",
+          contact: 'Se il problema persiste, ci contatti all’indirizzo <a class="link inline" href="mailto:info@claimity.ch">info@claimity.ch</a>.',
+          reload: "Ricarica la pagina",
+          help: "Centro assistenza",
+          retry: "Nuovo tentativo automatico tra",
+          cardSub: "Stiamo già lavorando a una soluzione.",
+          note: "Crittografato · Hosting dei dati in Svizzera"
+        }
+      };
+
+      var names = {
+        de: { de: "Deutsch", en: "Englisch", fr: "Französisch", it: "Italienisch" },
+        en: { de: "German", en: "English", fr: "French", it: "Italian" },
+        fr: { de: "Allemand", en: "Anglais", fr: "Français", it: "Italien" },
+        it: { de: "Tedesco", en: "Inglese", fr: "Francese", it: "Italiano" }
+      };
+
+      // What the shell on the application's address passes: #code=403&lang=de&back=<its address>
+      var params = new URLSearchParams(window.location.hash.slice(1));
+      var code = params.get("code");
+      if (code !== "403" && code !== "502") { code = "503"; }
+      var back = "https://app.claimity.ch/";
+      try {
+        var given = new URL(params.get("back") || "");
+        if (given.protocol === "https:" && /(^|\.)claimity\.ch$/.test(given.hostname)) { back = given.href; }
+      } catch (e) { /* keep the default */ }
+      document.getElementById("reload").href = back;
+
+      // 403 is what App Service answers while the application is stopped: planned maintenance.
+      var maintenance = {
+        en: { docTitle: "Claimity | We will be back soon", title: "We will be back soon", subtitle: "Claimity is undergoing maintenance and is unavailable for a short time. Your data is safe — please try again later.", cardSub: "We will be back shortly.", word: "Maintenance", cardTitle: "Planned work" },
+        de: { docTitle: "Claimity | Wir sind bald zurück", title: "Wir sind bald zurück", subtitle: "Claimity wird gerade gewartet und ist für kurze Zeit nicht erreichbar. Ihre Daten sind sicher – bitte versuchen Sie es später erneut.", cardSub: "Wir sind in Kürze wieder für Sie da.", word: "Wartung", cardTitle: "Geplante Arbeiten" },
+        fr: { docTitle: "Claimity | Nous revenons bientôt", title: "Nous revenons bientôt", subtitle: "Claimity est en cours de maintenance et momentanément indisponible. Vos données sont en sécurité – veuillez réessayer plus tard.", cardSub: "Nous serons de retour sous peu.", word: "Maintenance", cardTitle: "Travaux planifiés" },
+        it: { docTitle: "Claimity | Torniamo presto", title: "Torniamo presto", subtitle: "Claimity è in manutenzione e non è raggiungibile per un breve periodo. I suoi dati sono al sicuro – riprovi più tardi.", cardSub: "Torneremo a breve.", word: "Manutenzione", cardTitle: "Lavori pianificati" }
+      };
+      if (code === "403") {
+        Object.keys(maintenance).forEach(function(l){
+          Object.keys(maintenance[l]).forEach(function(k){ i18n[l][k] = maintenance[l][k]; });
+        });
+        document.getElementById("code").classList.add("bignum--word");
+      } else {
+        document.getElementById("code").textContent = code;
+        document.getElementById("cardTitle").textContent = code === "502" ? "Bad Gateway" : "Service Unavailable";
+      }
+
+      function apply(lang){
+        var dict = i18n[lang] || i18n.en;
+        if (dict.word) {
+          document.getElementById("code").textContent = dict.word;
+          document.getElementById("cardTitle").textContent = dict.cardTitle;
+        }
+        document.documentElement.lang = dict.lang;
+        document.title = dict.docTitle;
+        document.querySelectorAll("[data-i18n]").forEach(function(el){
+          var key = el.getAttribute("data-i18n");
+          if (!dict[key]) { return; }
+          if (key === "contact") { el.innerHTML = dict[key]; return; }
+          el.textContent = dict[key];
+        });
+        var menu = document.querySelector(".lang");
+        document.getElementById("lang-current").textContent = names[dict.lang][dict.lang];
+        menu.querySelectorAll("button[data-lang]").forEach(function(btn){
+          var code = btn.getAttribute("data-lang");
+          btn.textContent = code === dict.lang ? names[code][code] : names[dict.lang][code] + " (" + names[code][code] + ")";
+          btn.setAttribute("aria-selected", code === dict.lang ? "true" : "false");
+        });
+        var help = document.getElementById("help");
+        if (help) { help.href = "https://docs.claimity.ch/" + dict.lang + "/"; }
+      }
+
+      // Preselect: the language the user already chose in Keycloak or the app (cookies), else the browser's.
+      function cookie(name){
+        var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+        return m ? decodeURIComponent(m[1]) : "";
+      }
+      var languages = [params.get("lang"), cookie("KEYCLOAK_LOCALE"), cookie("locale")]
+        .concat(navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "de"]);
+      var initialLang = "de";
+      for (var i = 0; i < languages.length; i += 1) {
+        var candidate = String(languages[i] || "").toLowerCase().slice(0, 2);
+        if (i18n[candidate]) { initialLang = candidate; break; }
+      }
+      apply(initialLang);
+
+      var menu = document.querySelector(".lang");
+      menu.querySelectorAll("button[data-lang]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          apply(btn.getAttribute("data-lang"));
+          menu.open = false;
+          menu.querySelector("summary").focus();
+        });
+      });
+      document.addEventListener("click", function(e){ if (menu.open && !menu.contains(e.target)) { menu.open = false; } });
+      document.addEventListener("keydown", function(e){
+        if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
+      });
+
+      // Auto-retry countdown: the application is usually back soon, so reload automatically.
+      var SECONDS = code === "403" ? 60 : 20;
+      var count = document.getElementById("count");
+      var remaining = SECONDS;
+      if (count) { count.textContent = remaining; }
+      var timer = setInterval(function(){
+        remaining = Math.max(0, remaining - 1);
+        if (count) { count.textContent = remaining; }
+        if (remaining === 0) { clearInterval(timer); }
+      }, 1000);
+      // Inside the shell, the shell reloads itself: a frame cannot reload the page around it.
+      var framed = window.parent !== window;
+      if (framed) { window.parent.postMessage("claimity-error-page-ready", "*"); }
+      else { setTimeout(function(){ window.location.href = back; }, SECONDS * 1000); }
+    })();
+  </script>
+</body>
+</html>
